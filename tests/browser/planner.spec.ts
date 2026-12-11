@@ -84,3 +84,21 @@ test('supports narrow screens and scans the workspace and draft dialog for acces
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /^Drafts/ })).toBeFocused();
 });
+
+test('follows the system color scheme and remembers the theme toggle', async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: 'dark' });
+  const page = await context.newPage();
+  try {
+    await page.goto('/');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#metric-pieces')).toHaveText('6');
+    const dark = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(dark.violations).toEqual([]);
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+  } finally { await context.close(); }
+});

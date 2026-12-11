@@ -12,6 +12,12 @@ PrintRun Planner is a TypeScript web app for small print shops. Enter stock and 
 | --- | --- |
 | <img src="docs/screenshots/preview-mobile.png" width="300" alt="Print sheet preview and orientation options on mobile"> | ![Saved drafts dialog with the available Open and Delete actions](docs/screenshots/saved-drafts.png) |
 
+Dark theme:
+
+![Desktop planner in the dark theme](docs/screenshots/planner-dark.png)
+
+<img src="docs/screenshots/planner-mobile-dark.png" width="300" alt="Job setup in the dark theme on mobile">
+
 ## Features
 
 - Start with SRA3, A3, A4, Tabloid, US Letter, or custom stock.
@@ -21,6 +27,23 @@ PrintRun Planner is a TypeScript web app for small print shops. Enter stock and 
 - See sheets required, spare capacity, full-sheet trim waste, and total run waste.
 - Save, reopen, update, and delete named drafts in IndexedDB. After the first successful online load, the production app and drafts can be reopened offline on the same device.
 - Export the inputs and all layout results to CSV. Text fields are escaped for spreadsheet import.
+- Switch between light and dark themes with the header toggle. Without a saved choice, the app follows the system color scheme.
+
+## Design and theming
+
+The interface uses a sticky translucent header with a pill-shaped tab switcher, rounded cards with soft shadows, a dotted artboard behind the sheet preview, and a pill-shaped toast for feedback. Headings use Manrope and body text uses DM Sans.
+
+Every color, including the sheet preview's SVG fills, is a CSS custom property at the top of `src/styles.css`. The light palette is the default and `:root[data-theme="dark"]` overrides it.
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--primary` | `#1D4A38` | `#9FE0B4` | Save button, selected states |
+| `--focus` | `#268052` | `#6FCF97` | Focus rings, selected layout card |
+| `--lime` | `#DAF3A0` | `#D6F29A` | Logo and "Best yield" badge |
+| `--bg` / `--surface` | `#F2F5F0` / `#FFFFFF` | `#0B120F` / `#131C18` | Page and cards |
+| `--danger` on `--danger-bg` | `#8A3023` on `#FFF2EA` | `#FFB4A2` on `#3A1D17` | Validation errors |
+
+An inline script in `index.html` sets `data-theme` before the first paint from the saved choice (`printrun-planner.theme` in localStorage) or `prefers-color-scheme`. The paper sheet stays light in both themes so the preview still looks like printed stock. `src/domain/theme.ts` holds the pure theme rules and has unit tests. Transitions are turned off when the system asks for reduced motion.
 
 ## Layout and waste model
 
@@ -92,6 +115,7 @@ printrun-planner/
 │   ├── data/drafts.ts
 │   ├── domain/csv.ts
 │   ├── domain/layout.ts
+│   ├── domain/theme.ts
 │   ├── presentation/sheet.ts
 │   ├── presentation/ui.ts
 │   ├── main.ts
@@ -100,7 +124,8 @@ printrun-planner/
 │   ├── browser/planner.spec.ts
 │   ├── csv.test.ts
 │   ├── drafts.test.ts
-│   └── layout.test.ts
+│   ├── layout.test.ts
+│   └── theme.test.ts
 ├── tools/screenshots.mjs
 ├── index.html
 ├── playwright.config.ts
@@ -134,7 +159,7 @@ npx playwright install chromium
 npm run test:e2e
 ~~~
 
-The unit suite enforces at least 85% line coverage on the domain and draft adapter. Browser checks verify orientation changes, invalid dimensions, offline reload and draft recovery, CSV downloads, responsive widths, keyboard navigation, and automated accessibility.
+The unit suite enforces at least 85% line coverage on the domain and draft adapter. Browser checks verify orientation changes, invalid dimensions, offline reload and draft recovery, CSV downloads, responsive widths, keyboard navigation, the theme toggle, and automated accessibility in both light and dark themes.
 
 The `main` environment publishes to GitHub Pages after tests pass. The `dev` and `test` environments record verified previews and provide downloadable static builds. In a fork, select **GitHub Actions** as the Pages source to enable publishing. Commits follow Conventional Commits.
 

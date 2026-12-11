@@ -23,6 +23,16 @@ try {
   await mobile.getByRole('link', { name: 'View sheet' }).click();
   await mobile.getByRole('img', { name: /millimeter sheet/ }).waitFor();
   await mobile.locator('.results').screenshot({ path: fileURLToPath(new URL('preview-mobile.png', directory)) });
+
+  const dark = await browser.newPage({ viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1, colorScheme: 'dark' });
+  await dark.goto(base + '/', { waitUntil: 'networkidle' });
+  await dark.getByRole('img', { name: /millimeter sheet/ }).waitFor();
+  await save(dark, 'planner-dark');
+
+  const darkMobile = await browser.newPage({ viewport: { width: 390, height: 930 }, deviceScaleFactor: 1, isMobile: true, colorScheme: 'dark' });
+  await darkMobile.goto(base + '/', { waitUntil: 'networkidle' });
+  await darkMobile.getByRole('img', { name: /millimeter sheet/ }).waitFor();
+  await save(darkMobile, 'planner-mobile-dark');
 } finally {
   await browser.close();
 }

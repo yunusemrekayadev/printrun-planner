@@ -15,6 +15,8 @@ const shapes = {
   upright: '<rect x="7" y="3" width="10" height="18" rx="1.5"/>',
   rotated: '<rect x="3" y="7" width="18" height="10" rx="1.5"/>',
   mixed: '<rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="9" width="8" height="6" rx="1.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6Z"/>',
   trash: '<path d="M4 7h16m-12 0V4h8v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/>',
 };
 export type IconName = keyof typeof shapes;

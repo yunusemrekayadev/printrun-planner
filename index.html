@@ -4,7 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare print sheet layouts, estimate paper waste, and save or export print runs.">
-  <meta name="theme-color" content="#f3f5ef">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f5f0">
+  <script>
+    (() => {
+      let theme = null;
+      try { theme = localStorage.getItem('printrun-planner.theme'); } catch { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <title>PrintRun Planner — Print imposition and waste estimates</title>
 </head>
@@ -23,6 +32,10 @@
       <div class="header-actions">
         <button id="export" class="button quiet" type="button"><span data-icon="download"></span> Export CSV</button>
         <button id="save" class="button primary" type="button"><span data-icon="save"></span> Save draft</button>
+        <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <span class="theme-icon theme-icon-dark" data-icon="moon"></span>
+          <span class="theme-icon theme-icon-light" data-icon="sun"></span>
+        </button>
       </div>
     </div>
   </header>

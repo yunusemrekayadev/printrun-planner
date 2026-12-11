@@ -7,6 +7,7 @@ import {
   type Choice, type Job, type Layout, type Method,
 } from './domain/layout.ts';
 import { draftStore, type Draft } from './data/drafts.ts';
+import { oppositeTheme, readTheme, resolveTheme, themeKey, type Theme } from './domain/theme.ts';
 import { sheetDiagram } from './presentation/sheet.ts';
 import { decimal, element, get, icon, mark, number, percent, type IconName } from './presentation/ui.ts';
 
@@ -41,6 +42,33 @@ let messageTimer: ReturnType<typeof setTimeout> | undefined;
 for (const placeholder of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   placeholder.innerHTML = icon(placeholder.dataset.icon as IconName);
 }
+
+const themeToggle = get<HTMLButtonElement>('theme-toggle');
+const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+function storedTheme() {
+  try { return readTheme(localStorage.getItem(themeKey)); } catch { return null; }
+}
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  if (themeColor) themeColor.content = theme === 'dark' ? '#0c1310' : '#f2f5f0';
+  const label = 'Switch to ' + oppositeTheme(theme) + ' theme';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.title = label;
+}
+applyTheme(resolveTheme(storedTheme(), systemDark.matches));
+themeToggle.addEventListener('click', () => {
+  const next = oppositeTheme(resolveTheme(document.documentElement.dataset.theme, systemDark.matches));
+  applyTheme(next);
+  try { localStorage.setItem(themeKey, next); } catch { /* the theme still applies for this visit */ }
+});
+systemDark.addEventListener('change', (event) => {
+  if (!storedTheme()) applyTheme(event.matches ? 'dark' : 'light');
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === themeKey || event.key === null) applyTheme(resolveTheme(storedTheme(), systemDark.matches));
+});
+
 for (const field of numericFields) {
   fields[field].min = String(fieldSpec[field].min);
   fields[field].max = String(fieldSpec[field].max);
