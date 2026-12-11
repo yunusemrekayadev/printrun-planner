@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare print sheet layouts, estimate paper waste, and save or export print runs.">
+  <meta name="theme-color" content="#f3f5ef">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>PrintRun Planner — Print imposition and waste estimates</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="PrintRun Planner home">
+        <span class="brand-mark" data-icon="logo"></span>
+        <span>PrintRun<span class="brand-secondary"> Planner</span></span>
+      </a>
+      <nav class="navigation" aria-label="Workspace">
+        <a class="active-tab" href="#main" aria-current="page">Planner</a>
+        <button class="tab-button" id="drafts-open" type="button"><span data-icon="folder"></span> Drafts <span id="draft-count" class="count-badge">0</span></button>
+      </nav>
+      <div class="header-actions">
+        <button id="export" class="button quiet" type="button"><span data-icon="download"></span> Export CSV</button>
+        <button id="save" class="button primary" type="button"><span data-icon="save"></span> Save draft</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Print layout planner</h1>
+        <p>Compare sheet layouts and estimate paper waste before printing.</p>
+      </div>
+      <a class="jump-link" href="#sheet-preview">View sheet <span data-icon="arrow-down"></span></a>
+      <div class="draft-state" id="draft-state"><span class="state-dot"></span><span id="draft-status" role="status">Unsaved layout</span></div>
+    </div>
+
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <div class="panel-heading setup-heading">
+          <div class="group-icon" data-icon="settings"></div>
+          <h2 id="setup-title">Job setup</h2>
+          <button type="button" id="new-job" class="text-button"><span data-icon="plus"></span> New</button>
+        </div>
+        <form id="job-form">
+          <div class="field name-field">
+            <label for="name">Job name</label>
+            <input id="name" name="name" maxlength="80" autocomplete="off" value="Postcard run">
+          </div>
+          <div class="form-section">
+            <div class="field">
+              <label for="stock">Paper stock</label>
+              <div class="select-wrap">
+                <select id="stock" name="stock"><option value="custom">Custom stock</option></select>
+                <span data-icon="chevron"></span>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="stockWidth">Stock width</label><div class="input-unit"><input id="stockWidth" name="stockWidth" type="number" inputmode="decimal" step="0.01" value="320"><span aria-hidden="true">mm</span></div></div>
+              <div class="field"><label for="stockHeight">Stock height</label><div class="input-unit"><input id="stockHeight" name="stockHeight" type="number" inputmode="decimal" step="0.01" value="450"><span aria-hidden="true">mm</span></div></div>
+            </div>
+          </div>
+          <fieldset class="form-section">
+            <legend>Finished piece</legend>
+            <div class="field-grid">
+              <div class="field"><label for="trimWidth">Trim width</label><div class="input-unit"><input id="trimWidth" name="trimWidth" type="number" inputmode="decimal" step="0.01" value="105"><span aria-hidden="true">mm</span></div></div>
+              <div class="field"><label for="trimHeight">Trim height</label><div class="input-unit"><input id="trimHeight" name="trimHeight" type="number" inputmode="decimal" step="0.01" value="148"><span aria-hidden="true">mm</span></div></div>
+            </div>
+            <div class="field-grid compact">
+              <div class="field"><label for="bleed">Bleed</label><div class="input-unit"><input id="bleed" name="bleed" type="number" inputmode="decimal" step="0.01" value="3" aria-describedby="allowance-help"><span aria-hidden="true">mm</span></div></div>
+              <div class="field"><label for="gutter">Gutter</label><div class="input-unit"><input id="gutter" name="gutter" type="number" inputmode="decimal" step="0.01" value="2" aria-describedby="allowance-help"><span aria-hidden="true">mm</span></div></div>
+              <div class="field"><label for="margin">Edge margin</label><div class="input-unit"><input id="margin" name="margin" type="number" inputmode="decimal" step="0.01" value="5" aria-describedby="allowance-help"><span aria-hidden="true">mm</span></div></div>
+            </div>
+            <p id="allowance-help" class="form-help">Gutter is the gap between bleed edges.</p>
+          </fieldset>
+          <div class="form-section field">
+            <label for="quantity">Run quantity</label>
+            <div class="input-unit"><input id="quantity" name="quantity" type="number" inputmode="numeric" step="1" value="250"><span aria-hidden="true">pcs</span></div>
+          </div>
+          <p id="field-error" class="field-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <div class="results">
+        <dl class="metrics" aria-label="Print run estimates" id="metrics">
+          <div class="metric">
+            <dt><span class="metric-icon" data-icon="grid"></span> Pieces per sheet</dt>
+            <dd><strong id="metric-pieces">—</strong><span id="metric-orientation">—</span></dd>
+          </div>
+          <div class="metric">
+            <dt><span class="metric-icon" data-icon="layers"></span> Sheets required</dt>
+            <dd><strong id="metric-sheets">—</strong><span id="metric-extra">—</span></dd>
+          </div>
+          <div class="metric waste-metric">
+            <dt><span class="metric-icon" data-icon="pie"></span> Full-sheet waste</dt>
+            <dd><strong id="metric-waste">—</strong><span id="metric-run-waste">—</span></dd>
+          </div>
+        </dl>
+        <section class="panel preview" aria-labelledby="preview-title" id="sheet-preview">
+          <div class="panel-heading preview-heading">
+            <div><h2 id="preview-title">Sheet preview</h2><p id="sheet-stock"></p></div>
+            <label class="toggle"><input type="checkbox" id="bleed-toggle" checked><span class="switch" aria-hidden="true"></span><span>Show bleed</span></label>
+          </div>
+          <div class="artboard">
+            <span class="artboard-label" id="artboard-label"></span>
+            <div id="sheet"></div>
+          </div>
+          <div class="preview-footer">
+            <div class="legend" aria-label="Preview legend">
+              <span><i class="trim-swatch"></i> Trim</span>
+              <span id="bleed-legend"><i class="bleed-swatch"></i> Bleed</span>
+              <span><i class="margin-swatch"></i> Edge margin</span>
+            </div>
+            <p id="preview-summary"></p>
+          </div>
+          <p id="no-fit" class="no-fit" role="status" hidden></p>
+        </section>
+        <section class="panel options" aria-labelledby="options-title">
+          <div class="panel-heading options-heading">
+            <div><h2 id="options-title">Compare layouts</h2><p>Choose an orientation to preview its yield.</p></div>
+            <button id="auto" type="button" class="button quiet" aria-pressed="true"><span data-icon="spark"></span> Best fit</button>
+          </div>
+          <div id="choices" class="choice-grid" role="group" aria-label="Layout orientation"></div>
+        </section>
+      </div>
+    </div>
+
+    <p id="feedback" class="feedback" role="status"></p>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner"><span>PrintRun Planner</span><span>Dimensions are in millimeters.</span></div></footer>
+
+  <dialog id="draft-dialog" aria-labelledby="draft-title">
+    <div class="dialog-heading"><div><h2 id="draft-title">Saved drafts</h2><p>Open a layout saved on this device.</p></div>
+      <form method="dialog"><button class="icon-button" aria-label="Close drafts"><span data-icon="close"></span></button></form>
+    </div>
+    <div id="draft-list"></div>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to calculate print layouts and save drafts.</p></noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

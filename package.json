@@ -1,0 +1,31 @@
+{
+  "name": "printrun-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-test-coverage --test-coverage-include=src/domain/*.ts --test-coverage-include=src/data/drafts.ts --test-coverage-lines=85 tests/*.test.ts",
+    "build": "vite build",
+    "test:e2e": "playwright test",
+    "screenshots": "node tools/screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@typescript-eslint/parser": "8.75.0",
+    "eslint": "10.16.0",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}
